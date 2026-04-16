@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AnyExtension } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { Check, Copy, Download, Save, Share2 } from "lucide-react";
+import { Check, Copy, Download, MoreHorizontal, Save, Share2 } from "lucide-react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import Collaboration from "@tiptap/extension-collaboration";
@@ -13,24 +13,25 @@ import * as Y from "yjs";
 import { toast } from "sonner";
 
 import { ActiveCollaborators } from "@/components/editor/active-collaborators";
+import { EditorSkeleton } from "@/components/editor/editor-skeleton";
 import { EditorFloatingToolbar } from "@/components/editor/editor-floating-toolbar";
-import { AiDiagramModal } from "@/components/editor/ai-diagram-modal";
 import { EditorQuickInsert } from "@/components/editor/editor-quick-insert";
 import { EditorStatus } from "@/components/editor/editor-status";
 import { EditorToolbar } from "@/components/editor/editor-toolbar";
+import { DiagnosticsStrip } from "@/components/editor/diagnostics-strip";
+import { CallSidebar } from "@/components/call/call-sidebar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useCollaboration } from "@/hooks/use-collaboration";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { getDiagramContent } from "@/lib/collab/diagram-state";
 import type { DiagramTemplateKey } from "@/lib/diagram/templates";
 import { DiagramNode } from "@/lib/editor/extensions/diagram-node";
 import { useDocument } from "@/hooks/use-document";
 import { useEditorState } from "@/hooks/use-editor-state";
 import { publicEnv } from "@/lib/env";
-import { safeUuid } from "@/lib/utils";
-import type { ExcalidrawElement } from "@excalidraw/excalidraw/types/element/types";
 
 interface EditorShellProps {
   documentId?: string;
@@ -120,20 +121,60 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
   const [copied, setCopied] = useState(false);
   const [manualSaveState, setManualSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
+  const [callActive, setCallActive] = useState(false);
+  const [isEditorVisible, setIsEditorVisible] = useState(false);
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const shareTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const shareCloseRef = useRef<HTMLButtonElement | null>(null);
   const seededFromHtmlRef = useRef(false);
 
   useEffect(() => {
     seededFromHtmlRef.current = false;
   }, [documentId]);
 
-  const initialTitle = document?.title ?? publicEnv.NEXT_PUBLIC_EDITOR_DEFAULT_TITLE;
+  useEffect(() => {
+    if (!isLoading) {
+      if (prefersReducedMotion) {
+        setIsEditorVisible(true);
+        return;
+      }
+
+      const frame = requestAnimationFrame(() => setIsEditorVisible(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    setIsEditorVisible(false);
+  }, [isLoading, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!isShareOpen) {
+      shareTriggerRef.current?.focus();
+      return;
+    }
+
+    shareCloseRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsShareOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isShareOpen]);
+
+  const initialTitle = document?.title ?? "";
   const initialContent = document?.content ?? "";
 
   const { state, setTitle, setContent, setStatus, setIsDirty } = useEditorState(initialTitle, initialContent);
   titleRef.current = state.title;
 
   const canEdit = canWrite && collaboration.role !== "viewer";
+  const collaboratorCount = collaboration.collaborators.length;
 
   const shareUrl = useMemo(() => {
     if (!documentId) {
@@ -331,32 +372,6 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
 
     chain.insertContent({ type: "paragraph" }).run();
     setSlashQuery(null);
-  }, [canEdit, editor]);
-
-  const onInsertAiDiagram = useCallback((elements: ExcalidrawElement[]) => {
-    if (!editor || !canEdit) {
-      return;
-    }
-
-    const blockId = safeUuid();
-
-    editor
-      .chain()
-      .focus()
-      .insertContent([
-        {
-          type: "diagram",
-          attrs: {
-            blockId,
-            templateKey: "blank",
-            initialElements: JSON.stringify(elements)
-          }
-        },
-        {
-          type: "paragraph"
-        }
-      ])
-      .run();
   }, [canEdit, editor]);
 
   const slashItems = useMemo(
@@ -731,10 +746,10 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3">
         <div className="min-w-[280px] flex-1">
           <Input
-            value={state.title}
+            value={state.title === publicEnv.NEXT_PUBLIC_EDITOR_DEFAULT_TITLE ? "" : state.title}
             onChange={(event) => {
               if (collaboration.enabled && collaboration.yDoc) {
                 const titleMap = collaboration.yDoc.getMap<string>("document-meta");
@@ -746,32 +761,94 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
               setStatus(canEdit ? "syncing" : "read-only");
             }}
             disabled={!canSaveMetadata}
-            className="h-11 max-w-xl border-none px-0 text-2xl font-semibold shadow-none focus-visible:ring-0"
+            placeholder="Document title"
+            className="h-9 max-w-60 border-none px-0 text-sm font-medium shadow-none focus-visible:ring-0"
             aria-label="Document title"
           />
         </div>
 
-        <div className="flex items-center gap-3">
-          {collaboration.enabled ? <ActiveCollaborators users={collaboration.collaborators} /> : null}
+        <div className="flex items-center gap-2">
+          {collaboration.enabled ? (
+            <div className="hidden sm:block">
+              <ActiveCollaborators users={collaboration.collaborators} />
+            </div>
+          ) : null}
           <EditorStatus status={resolvedStatus} />
+          {collaboration.enabled ? (
+            <div className="sm:hidden">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" size="icon" className="h-11 w-11" aria-label="More editor details">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem disabled>
+                    <span className="text-xs text-muted-foreground" aria-label={`${collaboratorCount} collaborators active`}>
+                      Collaborators: {collaboratorCount}
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    <span className="text-xs text-muted-foreground">Call: {callActive ? "Connected" : "Not joined"}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          ) : null}
         </div>
       </div>
 
-      {editor ? <EditorToolbar editor={editor} canWrite={canEdit} onAiDiagram={() => setAiModalOpen(true)} /> : null}
+      {editor ? <EditorToolbar editor={editor} canWrite={canEdit} /> : null}
 
       {editor ? (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <EditorQuickInsert editor={editor} canWrite={canEdit} />
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setIsShareOpen(true)}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 px-3 text-xs sm:h-9 sm:text-sm"
+              aria-haspopup="dialog"
+              aria-expanded={callOpen}
+              aria-controls="call-sidebar-panel"
+              onClick={() => setCallOpen((current) => !current)}
+            >
+              📞 Call
+            </Button>
+            <Button
+              ref={shareTriggerRef}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 px-3 text-xs sm:h-9 sm:text-sm"
+              aria-haspopup="dialog"
+              aria-expanded={isShareOpen}
+              aria-controls="share-document-dialog"
+              onClick={() => setIsShareOpen(true)}
+            >
               <Share2 className="h-4 w-4" />
               Share
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => void onManualSave()} disabled={!canSaveMetadata || isSaving || manualSaveState === "saving"}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 px-3 text-xs sm:h-9 sm:text-sm"
+              onClick={() => void onManualSave()}
+              disabled={!canSaveMetadata || isSaving || manualSaveState === "saving"}
+            >
               <Save className="h-4 w-4" />
               {manualSaveState === "saving" ? "Saving..." : manualSaveState === "saved" ? "Saved" : "Save"}
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => void onDownloadPdf()} disabled={isExportingPdf}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 px-3 text-xs sm:h-9 sm:text-sm"
+              onClick={() => void onDownloadPdf()}
+              disabled={isExportingPdf}
+            >
               <Download className="h-4 w-4" />
               {isExportingPdf ? "Exporting..." : "Download PDF"}
             </Button>
@@ -779,7 +856,7 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
         </div>
       ) : null}
 
-      <Card className="min-h-[65vh] border border-border/80 bg-white/80 p-6 md:p-10">
+      <Card className="min-h-[65vh] border border-border/80 bg-white/80 p-4 md:p-10">
         {filteredSlashItems.length > 0 ? (
           <div className="mb-4 max-w-xs rounded-lg border border-border/80 bg-background/95 p-1 shadow-sm">
             {filteredSlashItems.map((item) => (
@@ -791,32 +868,35 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
         ) : null}
         {combinedError ? <p className="mb-4 text-sm text-destructive">{combinedError}</p> : null}
         {isLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-5 w-1/3" />
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-52 w-full" />
+          <div className="pointer-events-none">
+            <EditorSkeleton />
           </div>
         ) : (
-          <EditorContent editor={editor} className="tiptap-shell" />
+          <div className={`${prefersReducedMotion ? "" : "transition-opacity duration-200"} ${isEditorVisible ? "opacity-100" : "opacity-0"}`}>
+            <EditorContent editor={editor} className="tiptap-shell" />
+          </div>
         )}
       </Card>
 
-      {editor ? <EditorFloatingToolbar editor={editor} canWrite={canEdit} /> : null}
+      {collaboration.enabled ? (
+        <div className="hidden sm:block">
+          <DiagnosticsStrip
+            collaboratorsOnline={collaboration.collaborators.length}
+            collaborationStatus={collaboration.status}
+            lastSyncedAt={collaboration.lastSyncedAt}
+            callConnected={callActive}
+          />
+        </div>
+      ) : null}
 
-      <AiDiagramModal
-        isOpen={aiModalOpen}
-        onClose={() => setAiModalOpen(false)}
-        onInsert={onInsertAiDiagram}
-        docId={documentId}
-      />
+      {editor ? <EditorFloatingToolbar editor={editor} canWrite={canEdit} /> : null}
 
       {isShareOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setIsShareOpen(false)}>
-          <Card className="w-full max-w-lg rounded-2xl p-4 shadow-lg" onClick={(event) => event.stopPropagation()}>
+          <Card id="share-document-dialog" role="dialog" aria-modal="true" aria-labelledby="share-document-title" className="w-full max-w-lg rounded-2xl p-4 shadow-lg" onClick={(event) => event.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-base font-semibold">Share document</h3>
-              <Button type="button" variant="ghost" size="sm" onClick={() => setIsShareOpen(false)}>
+              <h3 id="share-document-title" className="text-base font-semibold">Share document</h3>
+              <Button ref={shareCloseRef} type="button" variant="ghost" size="sm" onClick={() => setIsShareOpen(false)}>
                 Close
               </Button>
             </div>
@@ -829,6 +909,7 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
               </Button>
             </div>
             <p
+              aria-live="polite"
               className={`mt-2 text-xs font-medium text-emerald-600 transition-all duration-200 ${
                 copied ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
               }`}
@@ -838,6 +919,15 @@ export function EditorShell({ documentId, canWrite, canSaveMetadata = false }: E
           </Card>
         </div>
       ) : null}
+
+      <CallSidebar
+        documentId={documentId}
+        isOpen={callOpen}
+        callActive={callActive}
+        onCallActiveChange={setCallActive}
+        onOpen={() => setCallOpen(true)}
+        onClose={() => setCallOpen(false)}
+      />
     </section>
   );
 }

@@ -133,15 +133,23 @@ body.diagram-fullscreen-lock {
 .tiptap-shell .ProseMirror {
   min-height: 58vh;
   outline: none;
-  font-size: 1rem;
-  line-height: 1.75;
+  font-size: 1.05rem;
+  line-height: 1.85;
+  letter-spacing: -0.003em;
+  color: #0f172a;
+  caret-color: hsl(var(--ring));
+}
+
+.tiptap-shell {
+  overflow-x: hidden;
 }
 
 .tiptap-shell .ProseMirror > * {
   position: relative;
-  margin: 10px 0;
+  margin: 12px 0;
   border-radius: 10px;
   transition: box-shadow 180ms ease, background-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+  padding: 0.1rem 0.15rem;
 }
 
 .tiptap-shell .ProseMirror > *:hover {
@@ -150,7 +158,7 @@ body.diagram-fullscreen-lock {
 }
 
 .tiptap-shell .ProseMirror > * + * {
-  margin-top: 0.85em;
+  margin-top: 1em;
 }
 
 .tiptap-shell .ProseMirror h1 {
@@ -189,12 +197,68 @@ body.diagram-fullscreen-lock {
   overflow-x: auto;
 }
 
+@media (max-width: 768px) {
+  .tiptap-shell .ProseMirror {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .tiptap-shell .ProseMirror > * {
+    margin: 10px 0;
+    padding: 0.05rem 0.1rem;
+  }
+
+  .tiptap-shell .ProseMirror h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .tiptap-shell .ProseMirror h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .tiptap-shell .ProseMirror pre {
+    font-size: 0.85rem;
+    padding: 0.65rem 0.75rem;
+  }
+}
+
 .tiptap-shell .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: hsl(var(--muted-foreground));
+  color: #9ca3af;
+  opacity: 0.95;
   pointer-events: none;
   height: 0;
+  font-style: italic;
+}
+
+.tiptap-shell .ProseMirror ::selection {
+  background: hsl(var(--ring) / 0.22);
+}
+
+.tiptap-shell .ProseMirror * {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+}
+
+.tiptap-shell .ProseMirror *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.tiptap-shell .ProseMirror *::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.tiptap-shell .ProseMirror *::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .tiptap-shell .collaboration-cursor__caret {

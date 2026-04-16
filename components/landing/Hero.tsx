@@ -67,7 +67,7 @@ export function Hero() {
       <div className="relative z-10 mx-auto w-full max-w-4xl text-center">
         <div className="hero-anim hero-delay-0 inline-flex items-center rounded-full border border-violet-400/50 bg-violet-500/10 px-4 py-1.5 text-[13px] text-violet-300">
           <span className="hero-pulse mr-2">✦</span>
-          Real-time collaboration · AI diagrams · Excalidraw built in
+          Real-time collaboration · Excalidraw built in
         </div>
 
         <h1 className="hero-anim hero-delay-180 mt-7 text-[clamp(3rem,7vw,5.5rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-white">
@@ -85,7 +85,7 @@ export function Hero() {
         </h1>
 
         <p className="hero-anim hero-delay-360 mx-auto mt-7 max-w-[560px] text-[1.2rem] leading-[1.7] text-white/60">
-          Create documents, draw diagrams, and collaborate in real time — powered by Yjs, Tiptap, and AI generation via Groq.
+          Create documents, draw diagrams, and collaborate in real time — powered by Yjs, Tiptap, and Excalidraw.
         </p>
 
         <div className="hero-anim hero-delay-520 mt-8 flex flex-wrap items-center justify-center gap-3">

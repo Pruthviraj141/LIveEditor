@@ -14,11 +14,23 @@ export function ActiveCollaborators({ users }: ActiveCollaboratorsProps) {
     return <p className="text-xs text-muted-foreground">No collaborators yet</p>;
   }
 
+  if (users.length === 1) {
+    return (
+      <div className="flex items-center gap-2" aria-label="1 collaborator active">
+        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground/70" />
+          Just you
+        </span>
+      </div>
+    );
+  }
+
   const visible = users.slice(0, 5);
   const overflow = users.length - visible.length;
+  const collaboratorLabel = `${users.length} ${users.length === 1 ? "collaborator" : "collaborators"} active`;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2" aria-label={collaboratorLabel}>
       <div className="flex -space-x-2">
         {visible.map((user) => (
           <span
@@ -33,7 +45,7 @@ export function ActiveCollaborators({ users }: ActiveCollaboratorsProps) {
       </div>
       <div className="hidden items-center gap-1 md:flex">
         {visible.map((user) => (
-          <span key={`${user.id}-chip`} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+          <span key={`${user.id}-chip`} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: user.color }} />
             {user.name}
           </span>

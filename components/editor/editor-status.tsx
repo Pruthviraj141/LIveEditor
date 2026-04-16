@@ -89,7 +89,7 @@ export function EditorStatus({ status }: EditorStatusProps) {
   }, [showSavedFlash, status, value.label]);
 
   return (
-    <Badge variant={value.variant} className="gap-1.5 transition-all duration-200">
+    <Badge variant={value.variant} role="status" aria-live="polite" aria-atomic="true" className="min-w-[88px] justify-center gap-1.5 text-xs font-normal transition-all duration-200">
       {value.icon}
       {label}
     </Badge>

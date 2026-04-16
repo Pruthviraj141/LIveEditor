@@ -23,6 +23,7 @@ interface UseCollaborationResult {
   provider: HocuspocusProvider | null;
   yDoc: Y.Doc | null;
   status: CollaborationStatus;
+  lastSyncedAt: number | null;
   collaborators: CollaboratorPresence[];
   self: CollaboratorPresence | null;
   error: string | null;
@@ -69,6 +70,7 @@ function resolveSessionSeed() {
 
 export function useCollaboration({ documentId, canWrite }: UseCollaborationInput): UseCollaborationResult {
   const [status, setStatus] = useState<CollaborationStatus>("offline");
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [collaborators, setCollaborators] = useState<CollaboratorPresence[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export function useCollaboration({ documentId, canWrite }: UseCollaborationInput
     if (!enabled || !documentId) {
       setIsReady(false);
       setStatus("offline");
+      setLastSyncedAt(null);
       setProvider(null);
       setYDoc(null);
       setHasPersistedState(false);
@@ -259,6 +262,7 @@ export function useCollaboration({ documentId, canWrite }: UseCollaborationInput
           },
           onSynced: () => {
             setStatus("syncing");
+            setLastSyncedAt(Date.now());
             setTimeout(() => {
               setStatus((current) => (current === "syncing" ? "connected" : current));
             }, 500);
@@ -340,6 +344,7 @@ export function useCollaboration({ documentId, canWrite }: UseCollaborationInput
     provider,
     yDoc,
     status,
+    lastSyncedAt,
     collaborators,
     self,
     error,

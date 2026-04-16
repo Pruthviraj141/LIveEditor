@@ -36,15 +36,24 @@ export default async function DashboardPage() {
       <section>
         <Suspense
           fallback={
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div role="status" aria-label="Loading documents..." className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <style>{`
+                @keyframes wfDashboardSkeletonPulse {
+                  0%, 100% { opacity: 0.5; }
+                  50% { opacity: 1; }
+                }
+                .wf-dashboard-skeleton-pulse {
+                  animation: wfDashboardSkeletonPulse 1.4s ease-in-out infinite;
+                }
+              `}</style>
               {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="rounded-xl border border-border/70 bg-background p-4">
+                <div key={index} className="rounded-xl border border-border/70 bg-background p-4" aria-hidden="true">
                   <div className="mb-3 flex items-center justify-between">
-                    <div className="skeleton h-9 w-9 rounded-lg" />
-                    <div className="skeleton h-5 w-16 rounded-full" />
+                    <div className="h-9 w-9 rounded-lg bg-secondary wf-dashboard-skeleton-pulse" />
+                    <div className="h-5 w-16 rounded-full bg-secondary wf-dashboard-skeleton-pulse" />
                   </div>
-                  <div className="skeleton h-4 w-3/4 rounded-md" />
-                  <div className="skeleton mt-2 h-3 w-1/2 rounded-md" />
+                  <div className="mb-2 h-4 w-3/5 rounded bg-secondary wf-dashboard-skeleton-pulse" />
+                  <div className="h-3 w-2/5 rounded bg-secondary wf-dashboard-skeleton-pulse" />
                 </div>
               ))}
             </div>

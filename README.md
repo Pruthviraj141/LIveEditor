@@ -52,7 +52,6 @@ WriterFlow reduces context-switching during planning and documentation. Instead 
 - **Real-time collaboration:** multi-user editing with live presence and collaborative cursors.
 - **Rich text editing:** headings, lists, code blocks, quotes, and formatting controls.
 - **Inline diagrams:** Excalidraw canvas blocks directly inside documents.
-- **AI diagram generation:** convert natural language prompts into structured diagram elements.
 - **Authentication and protected routes:** secure sessions and controlled document actions.
 - **Document workflow:** create, list, open, edit, save, share links, and PDF export.
 - **Animated UI:** motion-based landing interactions, smooth transitions, and responsive polish.
@@ -95,9 +94,6 @@ The current product already uses animation in key user-facing surfaces. To keep 
 - Zod validation
 - jose (JWT for collaboration tokens)
 
-### AI
-- Groq Chat Completions API
-
 ### Deployment / Infrastructure
 - Docker + Docker Compose
 - Nginx reverse proxy
@@ -138,10 +134,41 @@ scripts/                  Deployment and server setup helpers
 
 3. Run both services
 
-   - `npm run dev`
-   - `npm run collab:dev`
+  - **single command (recommended):** `npm run dev:all`
+  - alternative (separate terminals):
+    - `npm run dev`
+    - `npm run collab:dev`
 
 4. Open `http://localhost:3000`
+
+### Optional: run local stack in Docker
+
+- start: `npm run dev:docker`
+- stop: `npm run dev:docker:down`
+
+This uses `docker-compose.dev.yml` and `.env.local`.
+
+### Fast switch: Local testing ↔ Production-ready deploy
+
+Use this repeatable flow:
+
+1. **Work locally**
+  - run `npm run dev:all`
+  - validate editor + collaboration on localhost
+
+2. **Pre-push production checks (same repo, no branch juggling needed)**
+  - run `npm run release:check`
+  - this runs typecheck + lint + collaboration build + Next.js production build
+
+3. **Push to GitHub**
+  - push to `main` (or merge PR into `main`)
+  - GitHub Actions builds/pushes Docker images and deploys to EC2
+
+4. **Production runtime source of truth**
+  - EC2 uses `.env.production` with `docker compose --env-file .env.production ...`
+  - local uses `.env.local` and `collaboration-server/.env`
+
+This separation keeps local iteration fast and production deploys consistent.
 
 <p>
   <img src="https://capsule-render.vercel.app/api?type=waving&height=60&section=header&text=&fontSize=0&color=0:f97316,100:ec4899&animation=twinkling" alt="Animated divider introducing deployment section" />
@@ -166,7 +193,6 @@ Supporting infrastructure files are included in this repository, including `Dock
 - Expand animation consistency across dashboard and editor states.
 - Improve perceived performance for large collaborative documents.
 - Enhance version history and restore UX.
-- Add richer AI diagram controls (layout presets and refinement actions).
 
 <p>
   <img src="https://capsule-render.vercel.app/api?type=waving&height=60&section=header&text=&fontSize=0&color=0:6366f1,100:8b5cf6&animation=twinkling" alt="Animated divider introducing development notes section" />

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getServerSessionUser } from "@/lib/auth";
 import { DatabaseError, getDocumentById } from "@/lib/db/documents";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 interface Params {
   params: {
@@ -11,7 +11,7 @@ interface Params {
 }
 
 export async function GET(_: Request, { params }: Params) {
-  const supabase = getSupabaseServerClient();
+  const supabase = getSupabaseAdminClient();
   const user = await getServerSessionUser();
 
   if (!user) {
@@ -29,6 +29,10 @@ export async function GET(_: Request, { params }: Params) {
       .maybeSingle<{ yjs_state_base64: string; version: number; updated_at: string }>();
 
     if (error) {
+      console.error("[api:yjs-state:get] supabase error", {
+        documentId: params.id,
+        error
+      });
       throw new DatabaseError("Unable to fetch persisted yjs state", 500);
     }
 
@@ -50,7 +54,7 @@ export async function GET(_: Request, { params }: Params) {
 }
 
 export async function POST(request: Request, { params }: Params) {
-  const supabase = getSupabaseServerClient();
+  const supabase = getSupabaseAdminClient();
   const user = await getServerSessionUser();
 
   if (!user) {
@@ -77,6 +81,10 @@ export async function POST(request: Request, { params }: Params) {
       .maybeSingle<{ version: number }>();
 
     if (currentError) {
+      console.error("[api:yjs-state:current-version] supabase error", {
+        documentId: params.id,
+        error: currentError
+      });
       throw new DatabaseError("Unable to fetch current yjs version", 500);
     }
 
@@ -98,6 +106,10 @@ export async function POST(request: Request, { params }: Params) {
       );
 
     if (error) {
+      console.error("[api:yjs-state:upsert] supabase error", {
+        documentId: params.id,
+        error
+      });
       throw new DatabaseError("Unable to persist yjs state", 500);
     }
 

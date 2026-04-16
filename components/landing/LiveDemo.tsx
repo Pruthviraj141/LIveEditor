@@ -52,12 +52,12 @@ export function LiveDemo() {
                 "H1",
                 "H2",
                 "•",
-                "AI Diagram"
+                "Diagram"
               ].map((item) => (
                 <div
                   key={item}
                   className={`flex h-6 items-center justify-center rounded px-2 text-xs ${
-                    item === "AI Diagram" ? "bg-violet-600/25 text-violet-300 shadow-[0_0_20px_rgba(124,58,237,0.25)]" : "text-white/40"
+                    item === "Diagram" ? "bg-violet-600/25 text-violet-300 shadow-[0_0_20px_rgba(124,58,237,0.25)]" : "text-white/40"
                   }`}
                 >
                   {item}

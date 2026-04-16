@@ -10,7 +10,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 interface EditorToolbarProps {
   editor: Editor;
   canWrite: boolean;
-  onAiDiagram?: () => void;
 }
 
 interface ToolbarAction {
@@ -23,7 +22,7 @@ interface ToolbarAction {
   showLabel?: boolean;
 }
 
-export function EditorToolbar({ editor, canWrite, onAiDiagram }: EditorToolbarProps) {
+export function EditorToolbar({ editor, canWrite }: EditorToolbarProps) {
   const hasUndo = Object.prototype.hasOwnProperty.call(editor.commands, "undo");
   const hasRedo = Object.prototype.hasOwnProperty.call(editor.commands, "redo");
 
@@ -95,19 +94,6 @@ export function EditorToolbar({ editor, canWrite, onAiDiagram }: EditorToolbarPr
       disabled: !editor.can().chain().focus().insertDiagram().run()
     },
     {
-      key: "ai-diagram",
-      label: "AI Diagram",
-      icon: (
-        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-          <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" fill="currentColor" />
-          <path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z" fill="currentColor" />
-        </svg>
-      ),
-      run: () => onAiDiagram?.(),
-      disabled: !onAiDiagram,
-      showLabel: true
-    },
-    {
       key: "undo",
       label: "Undo",
       icon: <RotateCcw className="h-4 w-4" />,
@@ -148,7 +134,7 @@ export function EditorToolbar({ editor, canWrite, onAiDiagram }: EditorToolbarPr
                   onClick={action.run}
                   disabled={!canWrite || action.disabled}
                   aria-label={action.label}
-                  className={action.showLabel ? "gap-2 px-2.5" : undefined}
+                  className={action.showLabel ? "gap-2 px-2.5 text-xs hover:opacity-70 active:scale-95 active:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40" : "text-xs hover:opacity-70 active:scale-95 active:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 h-11 w-11 sm:h-9 sm:w-9"}
                 >
                   {action.icon}
                   {action.showLabel ? <span className="hidden sm:inline">{action.label}</span> : null}
@@ -156,7 +142,7 @@ export function EditorToolbar({ editor, canWrite, onAiDiagram }: EditorToolbarPr
               </TooltipTrigger>
               <TooltipContent>{action.label}</TooltipContent>
             </Tooltip>
-            {index === 1 || index === 3 || index === 9 ? <Separator orientation="vertical" className="mx-1 h-5" /> : null}
+            {index === 1 || index === 3 || index === 8 ? <Separator orientation="vertical" className="mx-1 h-5" /> : null}
           </div>
         ))}
       </div>

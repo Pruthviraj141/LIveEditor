@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FileText, History, Lock, PenTool, Sparkles, Users2 } from "lucide-react";
+import { FileText, History, Lock, PenTool, Shapes, Users2 } from "lucide-react";
 
 const features = [
   {
@@ -12,10 +12,10 @@ const features = [
     iconBackground: "rgba(124,58,237,0.3)"
   },
   {
-    title: "AI diagram generation",
+    title: "Diagram templates",
     description:
-      "Describe a flowchart in plain English. AI generates a full Excalidraw diagram in seconds using Groq's llama-3.3-70b model.",
-    icon: Sparkles,
+      "Start quickly with built-in templates like flowcharts, mind maps, and process diagrams, then customize directly in Excalidraw.",
+    icon: Shapes,
     iconBackground: "rgba(6,182,212,0.25)"
   },
   {
@@ -78,7 +78,7 @@ export function Features() {
           <p className="text-[13px] uppercase tracking-[0.1em] text-violet-500">What&apos;s inside</p>
           <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-bold text-white">Built for how teams actually work</h2>
           <p className="mx-auto mt-3 max-w-[500px] text-white/50">
-            Collaboration, rich editing, and AI-assisted diagrams in one workspace.
+            Collaboration, rich editing, and flexible diagrams in one workspace.
           </p>
         </div>
 
