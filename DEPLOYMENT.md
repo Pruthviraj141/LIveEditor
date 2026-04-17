@@ -1,5 +1,8 @@
 # Deployment Guide (AWS EC2 + Docker + Nginx + GitHub Actions)
 
+> Want Vercel deployment instead?
+> See [DEPLOYMENT_VERCEL.md](DEPLOYMENT_VERCEL.md) for the supported setup (Vercel for Next.js + separate hosted Hocuspocus server).
+
 ## 1) EC2 setup
 
 - Recommended instance: **t3.small** (2 vCPU burst, 2GB RAM).

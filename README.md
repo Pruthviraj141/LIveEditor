@@ -176,6 +176,11 @@ This separation keeps local iteration fast and production deploys consistent.
 
 ## Deployment
 
+You can deploy in two supported ways:
+
+- **AWS EC2 + Docker + Nginx** (current production path)
+- **Vercel + external collaboration server** (see [DEPLOYMENT_VERCEL.md](DEPLOYMENT_VERCEL.md))
+
 Production is hosted on **AWS EC2** using a containerized architecture:
 
 - Next.js app container
